@@ -1,0 +1,46 @@
+{
+  "name": "whatsapp-arab",
+  "version": "2.0.0",
+  "description": "تطبيق دردشة عربي مجاني وآمن مشابه للواتساب",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js",
+    "build": "echo 'بناء التطبيق'",
+    "test": "echo 'اختبار التطبيق'",
+    "deploy": "npm run build && npm start"
+  },
+  "keywords": [
+    "chat",
+    "whatsapp",
+    "arabic",
+    "socket.io",
+    "realtime",
+    "pwa"
+  ],
+  "author": "واتساب العرب",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "compression": "^1.7.4",
+    "helmet": "^7.0.0",
+    "cors": "^2.8.5",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/whatsapp-arab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/whatsapp-arab/issues"
+  },
+  "homepage": "https://github.com/yourusername/whatsapp-arab#readme"
+}

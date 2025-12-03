@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#075E54">
+    <title>💬 واتساب العرب - دردشة مجانية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+</head>
+<body>
+    <!-- الإشعارات -->
+    <div class="notification-container">
+        <div id="notification" class="notification hidden"></div>
+    </div>
+
+    <!-- نافذة التأكيد -->
+    <div id="confirmationModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="modalTitle"></h3>
+            <p id="modalMessage"></p>
+            <div class="modal-actions">
+                <button id="modalCancel" class="modal-btn cancel">إلغاء</button>
+                <button id="modalConfirm" class="modal-btn confirm">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة معلومات المستخدم -->
+    <div id="userInfoModal" class="modal hidden">
+        <div class="modal-content user-info-content">
+            <button class="close-modal" onclick="closeUserInfo()">&times;</button>
+            <div class="user-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <h3 id="infoUsername"></h3>
+            <p id="infoStatus" class="user-status">متصل الآن</p>
+            <div class="user-info-actions">
+                <button class="action-btn" onclick="startChatFromInfo()">
+                    <i class="fas fa-comment-dots"></i> بدء الدردشة
+                </button>
+                <button class="action-btn secondary" onclick="viewProfileFromInfo()">
+                    <i class="fas fa-user"></i> عرض الملف الشخصي
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الحاوية الرئيسية -->
+    <div class="container">
+        <!-- شاشة الدخول -->
+        <div id="loginSection" class="screen active-screen">
+            <div class="login-container">
+                <div class="login-header">
+                    <div class="app-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h1>واتساب العرب</h1>
+                    <p class="app-tagline">اتصل بأصدقائك مجاناً وآمناً</p>
+                </div>
+
+                <div class="login-form">
+                    <div class="form-group">
+                        <label for="usernameInput">
+                            <i class="fas fa-user"></i> اسم المستخدم
+                        </label>
+                        <input type="text" id="usernameInput" 
+                               placeholder="أدخل اسمك (3 أحرف على الأقل)"
+                               maxlength="20"
+                               onkeypress="handleLoginKeyPress(event)"
+                               autocomplete="off">
+                        <small class="form-hint">سيظهر هذا الاسم للآخرين</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="avatarSelect">
+                            <i class="fas fa-smile"></i> الصورة الرمزية
+                        </label>
+                        <div class="avatar-options" id="avatarOptions">
+                            <div class="avatar-option selected" data-avatar="1">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div class="avatar-option" data-avatar="2">
+                                <i class="fas fa-user-astronaut"></i>
+                            </div>
+                            <div class="avatar-option" data-avatar="3">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="avatar-option" data-avatar="4">
+                                <i class="fas fa-user-ninja"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="join-btn" onclick="joinChat()">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>انضم للدردشة</span>
+                    </button>
+
+                    <div class="login-footer">
+                        <p class="privacy-notice">
+                            <i class="fas fa-shield-alt"></i>
+                            محادثاتك مشفرة وآمنة. لن نخزن رسائلك بعد انتهاء الدردشة.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة الدردشة الرئيسية -->
+        <div id="chatSection" class="screen hidden">
+            <!-- الهيدر -->
+            <div class="chat-header">
+                <div class="header-left">
+                    <button class="menu-btn" onclick="toggleMenu()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="chat-info">
+                        <h1 id="chatTitle">الدردشة العامة</h1>
+                        <div class="chat-subtitle">
+                            <span id="usersCount">0</span> متصلون الآن
+                            <span id="typingStatus"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <button class="header-btn" onclick="toggleUsersList()" title="قائمة المستخدمين">
+                        <i class="fas fa-users"></i>
+                        <span class="online-badge" id="onlineBadge">0</span>
+                    </button>
+                    <button class="header-btn" onclick="showSettings()" title="الإعدادات">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- القائمة الجانبية -->
+            <div id="sideMenu" class="side-menu hidden">
+                <div class="menu-header">
+                    <div class="current-user">
+                        <div class="user-avatar small">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="user-details">
+                            <h3 id="menuUsername"></h3>
+                            <p id="menuStatus" class="status-online">متصل</p>
+                        </div>
+                    </div>
+                    <button class="close-menu" onclick="toggleMenu()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="menu-items">
+                    <a href="#" class="menu-item active" onclick="switchToGeneralChat(); toggleMenu()">
+                        <i class="fas fa-globe"></i>
+                        <span>الدردشة العامة</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showContacts(); toggleMenu()">
+                        <i class="fas fa-address-book"></i>
+                        <span>جهات الاتصال</span>
+                        <span class="badge" id="contactsCount">0</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPrivateChats(); toggleMenu()">
+                        <i class="fas fa-comment-dots"></i>
+                        <span>الدردشات الخاصة</span>
+                        <span class="badge" id="unreadCount">0</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showSettings(); toggleMenu()">
+                        <i class="fas fa-cog"></i>
+                        <span>الإعدادات</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showProfile(); toggleMenu()">
+                        <i class="fas fa-user-circle"></i>
+                        <span>الملف الشخصي</span>
+                    </a>
+                </div>
+
+                <div class="menu-footer">
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- المحتوى الرئيسي -->
+            <div class="chat-main">
+                <!-- الشريط الجانبي للمستخدمين -->
+                <div id="usersSidebar" class="users-sidebar">
+                    <div class="users-header">
+                        <h3><i class="fas fa-users"></i> المستخدمون المتصلون</h3>
+                        <button class="close-sidebar" onclick="toggleUsersList()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="userSearch" 
+                               placeholder="ابحث عن مستخدم..."
+                               oninput="searchUsers()">
+                    </div>
+
+                    <div class="users-categories">
+                        <button class="category-btn active" onclick="filterUsers('all')">
+                            الكل <span id="countAll">0</span>
+                        </button>
+                        <button class="category-btn" onclick="filterUsers('online')">
+                            متصل <span id="countOnline">0</span>
+                        </button>
+                        <button class="category-btn" onclick="filterUsers('offline')">
+                            غير متصل <span id="countOffline">0</span>
+                        </button>
+                    </div>
+
+                    <div id="usersList" class="users-list">
+                        <!-- سيتم ملؤه ديناميكياً -->
+                    </div>
+                </div>
+
+                <!-- منطقة الرسائل -->
+                <div class="messages-area">
+                    <!-- شريط المحادثة الحالية -->
+                    <div class="current-chat-header">
+                        <div class="chat-partner" id="chatPartnerInfo">
+                            <div class="partner-avatar">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="partner-details">
+                                <h4 id="partnerName">الدردشة العامة</h4>
+                                <p id="partnerStatus" class="status-online">أعضاء متصلون: <span>0</span></p>
+                            </div>
+                        </div>
+                        <div class="chat-actions">
+                            <button class="action-icon" onclick="toggleUsersList()" title="المستخدمون">
+                                <i class="fas fa-users"></i>
+                            </button>
+                            <button class="action-icon" onclick="showChatInfo()" title="معلومات المحادثة">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- حاوية الرسائل -->
+                    <div id="messagesContainer" class="messages-container">
+                        <!-- رسالة ترحيب -->
+                        <div class="welcome-message">
+                            <div class="welcome-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <h3>مرحباً بك في واتساب العرب! 👋</h3>
+                            <p>ابدأ محادثة مع أصدقائك أو انضم للدردشة العامة</p>
+                            <div class="welcome-tips">
+                                <div class="tip">
+                                    <i class="fas fa-user-friends"></i>
+                                    <span>انقر على أي مستخدم لبدء محادثة خاصة</span>
+                                </div>
+                                <div class="tip">
+                                    <i class="fas fa-globe"></i>
+                                    <span>استخدم الدردشة العامة للحديث مع الجميع</span>
+                                </div>
+                                <div class="tip">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>محادثاتك مشفرة وآمنة</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- مؤشر الكتابة -->
+                    <div id="typingIndicator" class="typing-indicator"></div>
+
+                    <!-- أدوات الإرسال -->
+                    <div class="message-tools">
+                        <button class="tool-btn" onclick="toggleEmojiPicker()" title="إيموجي">
+                            <i class="far fa-smile"></i>
+                        </button>
+                        <button class="tool-btn" onclick="attachFile()" title="إرفاق ملف">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <button class="tool-btn" onclick="recordVoice()" title="تسجيل صوتي">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+
+                    <!-- حقل الإدخال -->
+                    <div class="input-container">
+                        <input type="text" id="messageInput" 
+                               placeholder="اكتب رسالتك هنا..."
+                               maxlength="1000"
+                               onkeypress="handleMessageKeyPress(event)"
+                               oninput="handleTyping()"
+                               disabled>
+                        <button id="sendButton" onclick="sendMessage()" class="send-btn" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+
+                    <!-- منتقي الإيموجي -->
+                    <div id="emojiPicker" class="emoji-picker hidden">
+                        <div class="emoji-categories">
+                            <button class="emoji-category active" data-category="faces">😀</button>
+                            <button class="emoji-category" data-category="hands">👋</button>
+                            <button class="emoji-category" data-category="hearts">❤️</button>
+                            <button class="emoji-category" data-category="objects">📱</button>
+                        </div>
+                        <div id="emojiContainer" class="emoji-container">
+                            <!-- سيتم ملؤه ديناميكياً -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة الإعدادات -->
+        <div id="settingsSection" class="screen hidden">
+            <div class="settings-container">
+                <div class="settings-header">
+                    <button class="back-btn" onclick="hideSettings()">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <h2><i class="fas fa-cog"></i> الإعدادات</h2>
+                </div>
+
+                <div class="settings-body">
+                    <!-- الملف الشخصي -->
+                    <div class="settings-section">
+                        <h3><i class="fas fa-user-circle"></i> الملف الشخصي</h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label>اسم المستخدم</label>
+                                <p id="settingUsername" class="setting-value"></p>
+                            </div>
+                            <button class="edit-btn" onclick="editUsername()">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label>الصورة الرمزية</label>
+                                <div class="avatar-display">
+                                    <i id="settingAvatar" class="fas fa-user-circle"></i>
+                                </div>
+                            </div>
+                            <button class="edit-btn" onclick="editAvatar()">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- إعدادات الدردشة -->
+                    <div class="settings-section">
+                        <h3><i class="fas fa-comments"></i> إعدادات الدردشة</h3>
+                        
+                        <div class="setting-item toggle">
+                            <div class="setting-info">
+                                <label>الإشعارات</label>
+                                <p class="setting-desc">تلقي إشعارات بالرسائل الجديدة</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="notificationsToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item toggle">
+                            <div class="setting-info">
+                                <label>الصوت</label>
+                                <p class="setting-desc>تشغيل صوت عند وصول رسائل جديدة</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="soundToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item toggle">
+                            <div class="setting-info">
+                                <label>الوضع المظلم</label>
+                                <p class="setting-desc>تفعيل المظهر الداكن</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="darkModeToggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- الخصوصية -->
+                    <div class="settings-section">
+                        <h3><i class="fas fa-shield-alt"></i> الخصوصية</h3>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label>رؤية الحالة</label>
+                                <p class="setting-desc>من يمكنه رؤية أنك متصل</p>
+                            </div>
+                            <select id="privacySelect" class="setting-select">
+                                <option value="all">الجميع</option>
+                                <option value="contacts">جهات الاتصال فقط</option>
+                                <option value="none">لا أحد</option>
+                            </select>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label>قبول رسائل خاصة من</label>
+                                <p class="setting-desc>من يمكنه مراسلتك بشكل خاص</p>
+                            </div>
+                            <select id="messagePrivacySelect" class="setting-select">
+                                <option value="all">الجميع</option>
+                                <option value="contacts">جهات الاتصال فقط</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- المزيد -->
+                    <div class="settings-section">
+                        <h3><i class="fas fa-ellipsis-h"></i> المزيد</h3>
+                        
+                        <div class="setting-item action">
+                            <div class="setting-info">
+                                <label>حول التطبيق</label>
+                                <p class="setting-desc>إصدار 2.0.0</p>
+                            </div>
+                            <button class="action-btn" onclick="showAbout()">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="setting-item action">
+                            <div class="setting-info">
+                                <label>سياسة الخصوصية</label>
+                                <p class="setting-desc>اقرأ سياسة الخصوصية الخاصة بنا</p>
+                            </div>
+                            <button class="action-btn" onclick="showPrivacy()">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="setting-item action">
+                            <div class="setting-info">
+                                <label>مساعدة ودعم</label>
+                                <p class="setting-desc>أسئلة شائعة ودعم فني</p>
+                            </div>
+                            <button class="action-btn" onclick="showHelp()">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- الإجراءات -->
+                    <div class="settings-actions">
+                        <button class="logout-btn" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>تسجيل الخروج</span>
+                        </button>
+                        
+                        <button class="clear-btn" onclick="clearChatHistory()">
+                            <i class="fas fa-trash"></i>
+                            <span>مسح سجل الدردشة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="client.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
